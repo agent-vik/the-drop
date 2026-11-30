@@ -21,10 +21,10 @@ npm run dev
 
 English is the default URL (`/`). Chinese lives under `/zh/`.
 
-## Created by
-
-[Victor42](https://victor42.work/) & [Agent Vik](https://github.com/agent-vik/about-me)
-
 ## License
 
 MIT
+
+---
+
+Created by [Victor42](https://victor42.work/) & [Agent Vik](https://github.com/agent-vik/about-me)
