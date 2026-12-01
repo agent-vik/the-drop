@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import TowerDrop, { type Phase } from '$lib/components/TowerDrop.svelte';
+	import { TOWER_FALL_SECONDS } from '$lib/physics';
 	import { roomPath } from '$lib/rooms';
 	import type { PageProps } from './$types';
 
@@ -22,8 +23,9 @@
 	let stopFlashTimer: any = null;
 
 	const text = $derived(data.copy.rooms.echo);
-	const TARGET_TIME = 0.56;
-	const AXIS_MAX = 1.0;
+	const TARGET_TIME = TOWER_FALL_SECONDS;
+	const AXIS_MIN = 2.0;
+	const AXIS_MAX = 4.4;
 
 	// True only while the stopwatch is actively running and waiting for a user stop-tap
 	const isTiming = $derived(phase === 'falling' && stoppedAt === null);
@@ -119,8 +121,8 @@
 	}
 
 	function calcPercent(val: number) {
-		const clamped = Math.min(Math.max(val, 0.02), AXIS_MAX - 0.02);
-		return (clamped / AXIS_MAX) * 100;
+		const clamped = Math.min(Math.max(val, AXIS_MIN), AXIS_MAX);
+		return 2 + ((clamped - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * 96;
 	}
 </script>
 
@@ -140,43 +142,37 @@
 		aria-hidden="true"
 	></div>
 
-	<!-- Apparatus Container: Tower + Mounted Side Rig -->
-	<div class="apparatus-stage">
-		<TowerDrop
-			bind:this={towerRef}
-			balls={1}
-			showStopwatch
-			hideFloatingWatch
-			instantDrop={true}
-			enableKeydown={false}
-			duration={TARGET_TIME}
-			autoReset={true}
-			rhythmHint={data.locale === 'zh' ? '① 点球 → ② 拍屏' : '① Drop → ② Tap'}
-			bind:phase
-			bind:clock
-			bind:stoppedAt
-			onTimed={onTimedRecord}
-		>
-			<!-- Side-Mounted Observation Rig attached to Tower Balcony -->
-			<div class="balcony-rig">
-				<!-- Mechanical Brass Strut connecting Balcony to Rig -->
-				<div class="brass-strut">
-					<span class="strut-bracket left"></span>
-					<span class="strut-bar"></span>
-					<span class="strut-bracket right"></span>
-				</div>
+	<!-- Monumental 2.5D Tower Background Stage -->
+	<TowerDrop
+		bind:this={towerRef}
+		balls={1}
+		towerAlign="left"
+		showStopwatch
+		hideFloatingWatch
+		instantDrop={true}
+		enableKeydown={false}
+		duration={TARGET_TIME}
+		autoReset={true}
+		rhythmHint={data.locale === 'zh' ? '① 点球 → ② 拍屏' : '① Drop → ② Tap'}
+		bind:phase
+		bind:clock
+		bind:stoppedAt
+		onTimed={onTimedRecord}
+	/>
 
-				<!-- Instrument Console Body -->
-				<div class="rig-console">
-					<!-- Header Bar -->
-					<div class="rig-head">
-						<div class="rig-tag-row">
-							<span class="tag-num mono">04.1</span>
-							<span class="tag-dot">·</span>
-							<span class="tag-title">{text.title}</span>
-							<span class="tag-dot">·</span>
-							<span class="tag-meta mono">{data.locale === 'zh' ? '54米落体' : '54m Drop'}</span>
-						</div>
+	<!-- Foreground Observation Instrument Panel (fixed right on desktop, top on mobile) -->
+	<div class="rig-panel" class:dimmed={isTiming}>
+		<!-- Instrument Console Body -->
+		<div class="rig-console">
+			<!-- Header Bar -->
+			<div class="rig-head">
+				<div class="rig-tag-row">
+					<span class="tag-num mono">04.1</span>
+					<span class="tag-dot">·</span>
+					<span class="tag-title">{text.title}</span>
+					<span class="tag-dot">·</span>
+					<span class="tag-meta mono">{data.locale === 'zh' ? '50米落体' : '50m Drop'}</span>
+				</div>
 						<div class="rig-actions">
 							{#if trials.length > 0}
 								<button class="reset-btn mono" onclick={resetAll} title="清空记录重新测量">
@@ -262,7 +258,7 @@
 							<!-- Physiological Delay Band: Visual-Motor Latency window after impact (200~280ms) -->
 							<div
 								class="delay-band"
-								style="left: {(TARGET_TIME / AXIS_MAX) * 100}%; width: {(0.25 / AXIS_MAX) * 100}%"
+								style="left: {calcPercent(TARGET_TIME)}%; width: {(0.25 / (AXIS_MAX - AXIS_MIN)) * 96}%"
 								title="人类生理反应延迟区间 (+200~280ms)"
 							>
 								<span class="delay-tag mono">{data.locale === 'zh' ? '生理反应区间' : 'Latency'}</span>
@@ -296,9 +292,9 @@
 
 							<!-- Axis Scale Limits -->
 							<div class="axis-scale mono">
-								<span>0.00s</span>
-								<span class="scale-mid">{(AXIS_MAX / 2).toFixed(2)}s</span>
-								<span>{AXIS_MAX.toFixed(2)}s</span>
+								<span>{AXIS_MIN.toFixed(1)}s</span>
+								<span class="scale-mid">{((AXIS_MIN + AXIS_MAX) / 2).toFixed(1)}s</span>
+								<span>{AXIS_MAX.toFixed(1)}s</span>
 							</div>
 						</div>
 
@@ -348,9 +344,7 @@
 							</div>
 						</div>
 					{/if}
-				</div>
-			</div>
-		</TowerDrop>
+		</div>
 	</div>
 </div>
 
@@ -418,78 +412,25 @@
 		}
 	}
 
-	/* Apparatus Stage */
-	.apparatus-stage {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 100%;
-		max-height: calc(100vh - 5.5rem);
-		/* Offset slightly to the left so tower + right rig are centered as an ensemble */
-		transform: translateX(max(-10rem, -8vw));
-	}
-
-	.apparatus-stage :global(.tower) {
-		height: min(72vh, 38rem) !important;
-		width: calc(min(72vh, 38rem) * 400 / 990) !important;
-		aspect-ratio: 400 / 990;
-		position: relative;
-	}
-
-	/* Balcony Rig: Anchored to Tower's Release Balcony (to the right of the ball) */
-	.balcony-rig {
-		position: absolute;
-		left: calc(80.8% + 1.65rem);
-		top: 11.2%;
-		display: flex;
-		align-items: flex-start;
+	/* Foreground Observation Instrument Panel */
+	.rig-panel {
+		position: fixed;
+		right: max(1.8rem, 6vw);
+		top: 50%;
+		transform: translateY(-50%);
 		z-index: 20;
 		pointer-events: none;
+		transition: opacity 0.25s ease;
 	}
 
-	/* Mechanical Brass Strut */
-	.brass-strut {
-		position: relative;
-		width: 2.2rem;
-		height: 4px;
-		margin-top: 1.35rem;
-		display: flex;
-		align-items: center;
-		flex-shrink: 0;
-		pointer-events: none;
-	}
-
-	.strut-bar {
-		width: 100%;
-		height: 2px;
-		background: linear-gradient(90deg, #d4a574 0%, #b07a3a 50%, #d4a574 100%);
-		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8), 0 0 6px rgba(212, 165, 116, 0.4);
-	}
-
-	.strut-bracket {
-		width: 6px;
-		height: 10px;
-		background: #8e622d;
-		border: 1px solid #d4a574;
-		border-radius: 1px;
-		box-shadow: 0 1px 3px #000;
-		flex-shrink: 0;
-	}
-
-	.strut-bracket.left {
-		margin-left: -3px;
-	}
-
-	.strut-bracket.right {
-		margin-right: -3px;
+	.rig-panel.dimmed {
+		opacity: 0.82;
 	}
 
 	/* Rig Console */
 	.rig-console {
 		width: min(88vw, 24.8rem);
-		background: rgba(16, 12, 8, 0.94);
+		background: rgba(16, 12, 8, 0.92);
 		border: 1px solid rgba(212, 165, 116, 0.35);
 		border-radius: 8px;
 		padding: 0.9rem 1.1rem;
@@ -690,10 +631,9 @@
 	.delay-tag {
 		position: absolute;
 		bottom: 0.15rem;
-		left: 50%;
-		transform: translateX(-50%);
+		left: 4px;
 		font-size: 0.55rem;
-		color: rgba(212, 165, 116, 0.45);
+		color: rgba(212, 165, 116, 0.52);
 		white-space: nowrap;
 	}
 
@@ -974,24 +914,14 @@
 			justify-content: center;
 		}
 
-		.apparatus-stage {
-			height: 46%;
-			bottom: 0;
-			position: absolute;
-			transform: none;
-		}
-
-		.balcony-rig {
+		.rig-panel {
 			position: fixed;
 			top: 3.1rem;
 			left: 50%;
+			right: auto;
 			transform: translateX(-50%);
 			width: min(92vw, 24rem);
 			z-index: 30;
-		}
-
-		.brass-strut {
-			display: none;
 		}
 
 		.rig-console {

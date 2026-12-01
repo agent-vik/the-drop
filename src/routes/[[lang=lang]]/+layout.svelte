@@ -201,19 +201,6 @@
 		text-shadow: 0 1px 16px #000, 0 0 24px #000;
 	}
 
-	.stage.at-tower :global(.tower) {
-		position: fixed;
-		left: 58%;
-		bottom: 0;
-		z-index: 0;
-		width: min(92vw, calc(90dvh * 400 / 990));
-		height: auto;
-		aspect-ratio: 400 / 990;
-		transform: translateX(-50%);
-		container-type: size;
-		pointer-events: none;
-	}
-
 	.stage.at-tower :global(.num),
 	.stage.at-tower :global(h1),
 	.stage.at-tower :global(.line),
@@ -223,9 +210,9 @@
 		z-index: 2;
 	}
 
-	.stage.at-tower :global(.tower .hit),
-	.stage.at-tower :global(.tower .watch),
-	.stage.at-tower :global(.tower .retry) {
+	.stage.at-tower :global(.tower-stage .hit),
+	.stage.at-tower :global(.tower-stage .watch),
+	.stage.at-tower :global(.tower-stage .retry) {
 		pointer-events: auto;
 	}
 

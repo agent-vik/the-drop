@@ -6,11 +6,10 @@ export function fallProgress(elapsed: number, duration: number): number {
 
 /**
  * On-screen free fall (galleries 1 and 4a share this).
- * Real 50 m is ~3.2 s (factsheet appendix D); the painted shaft reads as ~10 m,
- * so the duration follows Earth g at that height — otherwise the quadratic
- * crawl looks like low gravity.
+ * With the 2.5D monumental tracking camera, both galleries use the authentic
+ * real-world ~50 m Pisa tower free-fall duration at Earth g = 9.8 m/s² (~3.2 s).
  */
-export const TOWER_FALL_SECONDS = 0.85;
+export const TOWER_FALL_SECONDS = 3.2;
 
 /** Fake Aristotle durations: same felt g as the tower, heavier lands first. */
 export const ARISTOTLE_FALL = [

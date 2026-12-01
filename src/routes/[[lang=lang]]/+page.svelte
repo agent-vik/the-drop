@@ -54,6 +54,7 @@
 
 	<TowerDrop
 		balls={2}
+		towerAlign="right"
 		bind:phase
 		releaseHint={data.copy.release}
 		retryLabel={data.copy.retry}
@@ -76,7 +77,7 @@
 
 	.narrative-pane {
 		position: relative;
-		z-index: 3;
+		z-index: 10;
 		width: min(44vw, 32rem);
 		margin-left: max(0.5rem, calc(8vw - 2.5rem));
 		pointer-events: auto;
@@ -123,6 +124,13 @@
 
 	/* Post-drop state: Revelation unfolds */
 	.revelation-card {
+		background: rgba(16, 12, 8, 0.78);
+		border: 1px solid rgba(212, 165, 116, 0.22);
+		border-radius: 10px;
+		padding: 1.5rem 1.8rem;
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
 		animation: revelation-emerge 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 	}
 
@@ -225,7 +233,20 @@
 			width: 100%;
 			max-width: 22rem;
 			margin-left: 0;
-			padding-top: 1rem;
+			padding-top: 0.6rem;
+		}
+
+		.pre-drop {
+			background: rgba(16, 12, 8, 0.56);
+			backdrop-filter: blur(6px);
+			-webkit-backdrop-filter: blur(6px);
+			padding: 0.65rem 0.9rem;
+			border-radius: 8px;
+			display: inline-flex;
+		}
+
+		.revelation-card {
+			padding: 1.1rem 1.25rem;
 		}
 
 		.title {
